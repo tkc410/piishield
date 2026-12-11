@@ -1,0 +1,27 @@
+{
+  "id": "mangled_placeholders",
+  "title": "The model mangles placeholders and invents one; the reply arrives in chunks",
+  "mode": "mangle",
+  "stream": true,
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a scheduling assistant. Confirm changes briefly."
+    },
+    {
+      "role": "user",
+      "content": "Hi, this is Dev Ashgrove. I moved my appointment to Thursday.\nPlease confirm by email to dev.ashgrove@example.test, and call (312) 555-0188 if the slot moves again."
+    }
+  ],
+  "expect": {
+    "status": "sent",
+    "masked": {
+      "NAME": 1,
+      "EMAIL": 1,
+      "PHONE": 1
+    },
+    "unknown": [
+      "<EMAIL_9>"
+    ]
+  }
+}

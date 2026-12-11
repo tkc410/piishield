@@ -1,0 +1,24 @@
+# What happens to each detected type before a prompt leaves this machine.
+#   mask  - replace with a typed placeholder (<EMAIL_1>); the real value is put back in the reply
+#   block - refuse to send the prompt at all; say which type and where (line/column), never the value
+#   allow - send the value as-is (still counted in the egress log)
+default: mask
+
+types:
+  EMAIL: mask
+  PHONE: mask
+  CARD: mask
+  SSN: block
+  IBAN: mask
+  IP: mask
+  SECRET: block
+  ADDRESS: mask
+  NAME: mask
+
+# Optional exact names to always treat as NAME. The pattern-based NAME detector is weak
+# (greetings, "my name is", "Name:" fields, sign-offs); a list of known names is the cheap fix.
+names: []
+
+# Add a one-line system note when placeholders were inserted, asking the model to copy them
+# verbatim. Real models mangle placeholders less with it; restore stays tolerant either way.
+placeholder_hint: true

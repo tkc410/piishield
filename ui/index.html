@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>piishield</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --ink:#15171c; --muted:#5d6470; --line:#e3e6eb; --soft:#f0f2f5;
+  --accent:#3b5bdb; --good:#1f8a4c; --good-bg:#e7f6ed; --warn:#b26a00; --warn-bg:#fff4e0;
+  --bad:#c92a2a; --bad-bg:#fdecec;
+  --t-EMAIL:#d0ebff; --t-PHONE:#d3f9d8; --t-CARD:#ffe3e3; --t-SSN:#ffd8a8; --t-IBAN:#e5dbff;
+  --t-IP:#c5f6fa; --t-SECRET:#ffc9c9; --t-ADDRESS:#fff3bf; --t-NAME:#f3d9fa;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0f1115; --panel:#171a20; --ink:#e8eaee; --muted:#9aa1ad; --line:#2a2f38; --soft:#1e222a;
+  --accent:#7c94ff; --good:#4cc38a; --good-bg:#15291f; --warn:#f0b44c; --warn-bg:#2e2414;
+  --bad:#ff6b6b; --bad-bg:#331a1c;
+  --t-EMAIL:#1c3a57; --t-PHONE:#1d3b26; --t-CARD:#4a2226; --t-SSN:#4a3216; --t-IBAN:#33285a;
+  --t-IP:#123f45; --t-SECRET:#5a1f24; --t-ADDRESS:#4a4114; --t-NAME:#43234c;
+}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:18px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;font-weight:650}
+header .tag{color:var(--muted);font-size:13px}
+header .tag code{font-size:12.5px}
+header .spacer{flex:1}
+nav.tabs{display:flex;gap:4px}
+nav.tabs button{border:0;background:none;color:var(--muted);font:inherit;padding:6px 12px;border-radius:8px;cursor:pointer}
+nav.tabs button[aria-selected=true]{background:var(--soft);color:var(--ink);font-weight:600}
+.model{font:12px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.layout{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 53px)}
+aside{border-right:1px solid var(--line);padding:16px 14px;background:var(--panel)}
+aside h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 8px 8px}
+.list{margin-bottom:20px}
+.item{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;color:inherit;font:inherit;padding:8px 10px;border-radius:8px;cursor:pointer}
+.item:hover{background:var(--soft)} .item[aria-current=true]{background:var(--soft);border-color:var(--line)}
+.item .t{font-weight:550;display:block} .item .s{color:var(--muted);font-size:12px;display:block}
+.pol{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;padding:0 8px;margin-bottom:18px}
+.pol label{font:12.5px var(--mono);display:flex;align-items:center;gap:6px}
+.pol select,.opt select{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;background:var(--panel);color:var(--ink)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px}
+.weak{font:10px system-ui;color:var(--warn);font-weight:700;letter-spacing:.04em}
+.opt{padding:0 8px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.opt label{display:flex;gap:6px;align-items:center;cursor:pointer}
+main{padding:20px 26px 60px;max-width:1400px;width:100%}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.card h3 small{text-transform:none;letter-spacing:0;font-weight:400}
+textarea{width:100%;min-height:150px;font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);color:var(--ink);resize:vertical}
+.row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.btn{border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600;padding:8px 15px;border-radius:8px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:progress}
+.panes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.pane h4{margin:0 0 8px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.pane h4 small{text-transform:none;letter-spacing:0;font-weight:400}
+.txt{white-space:pre-wrap;word-break:break-word;font:13px/1.6 var(--mono)}
+.txt + .txt{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+mark{color:inherit;border-radius:4px;padding:0 2px}
+mark.ph{background:var(--soft);outline:1px solid var(--line)}
+mark.restored{background:var(--good-bg);outline:1px solid color-mix(in srgb,var(--good) 45%,transparent)}
+mark.unknown{background:var(--bad-bg);color:var(--bad);outline:1px dashed var(--bad);font-weight:600}
+mark.block{outline:2px solid var(--bad)}
+mark.allow{outline:1px dashed var(--warn)}
+.status{border-radius:12px;padding:12px 16px;margin-bottom:14px;border:1px solid;font-weight:600}
+.status.sent{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.status.blocked{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.status .sub{font-weight:400;color:var(--ink);margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+code,.mono{font-family:var(--mono);font-size:12.5px}
+.pill{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.pill.sent,.pill.pass{background:var(--good-bg);color:var(--good)} .pill.blocked,.pill.FAIL{background:var(--bad-bg);color:var(--bad)}
+.pill.mask{background:var(--soft);color:var(--ink)} .pill.block{background:var(--bad-bg);color:var(--bad)} .pill.allow{background:var(--warn-bg);color:var(--warn)}
+.pill.weak{background:var(--warn-bg);color:var(--warn)}
+.chunks{font:12px/1.9 var(--mono)} .chunks span{border:1px solid var(--line);border-radius:4px;padding:1px 3px;margin:0 2px 0 0;white-space:pre}
+.chunks span.held{border-color:var(--warn);background:var(--warn-bg)}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;min-width:110px;position:relative}
+.bar span{display:block;height:100%;background:var(--accent)}
+.bar.gate::after{content:"";position:absolute;top:-2px;bottom:-2px;left:var(--g);width:2px;background:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.err{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.hint{color:var(--muted);font-size:12.5px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font:12px var(--mono);color:var(--muted);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:4px}
+.hidden{display:none}
+@media (max-width:1100px){.panes{grid-template-columns:1fr}.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>piishield</h1>
+  <span class="tag">The model only ever sees <code>&lt;EMAIL_1&gt;</code>. Values go back in locally; the egress log records what left, never what it was.</span>
+  <span class="spacer"></span>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="shield">Shield</button>
+    <button role="tab" aria-selected="false" data-tab="eval">Eval</button>
+  </nav>
+  <span class="model" title="The browser view always uses the deterministic mock model; no API key">model: mock</span>
+</header>
+
+<div class="layout" id="shieldView">
+  <aside>
+    <h2>Demo cases</h2>
+    <div class="list" id="cases"></div>
+    <h2>Policy <span class="hint" style="text-transform:none;letter-spacing:0">· re-runs on change</span></h2>
+    <div class="pol" id="policy"></div>
+    <h2>Mock model</h2>
+    <div class="opt">
+      <label>Behaviour <select id="mode"><option value="normal">uses placeholders as given</option><option value="mangle">mangles placeholders</option></select></label>
+      <label><input type="checkbox" id="stream"> Stream the reply in chunks</label>
+    </div>
+  </aside>
+  <main>
+    <div id="err" class="err hidden" role="alert"></div>
+    <section class="card">
+      <h3>Prompt <small>· paste anything; all processing is local, nothing leaves this machine</small></h3>
+      <textarea id="text" spellcheck="false" aria-label="Prompt text"></textarea>
+      <div class="row"><button class="btn" id="run" type="button">Shield &amp; send</button>
+        <span class="hint">System prompt: <code id="sys"></code></span></div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <div id="status"></div>
+    <div class="panes" id="panes"></div>
+    <div id="details"></div>
+    <section class="card"><h3>Egress log <small>· this browser session, memory only · types and counts, never values</small></h3><div id="egress"><span class="hint">No calls yet.</span></div></section>
+  </main>
+</div>
+
+<div class="layout hidden" id="evalView">
+  <aside>
+    <h2>What this tab shows</h2>
+    <p class="hint" style="padding:0 8px">Per-type precision, recall and F1 of the detectors on the seeded synthetic corpus (<code>eval/make_corpus.py</code>), the same numbers <code>make eval</code> prints.</p>
+    <p class="hint" style="padding:0 8px">The <b>gate</b>: CARD, SSN and SECRET need recall ≥ 0.99 and precision ≥ 0.95. NAME and ADDRESS are pattern-based and weak; they are shown, not gated.</p>
+    <p class="hint" style="padding:0 8px">The corpus and the detectors were written by the same person, so treat the high rows as an upper bound.</p>
+  </aside>
+  <main>
+    <div id="evalErr" class="err hidden" role="alert"></div>
+    <section class="card"><h3>Detector eval</h3><button class="btn" id="runEval" type="button">Run eval</button><div id="eval" style="margin-top:14px"></div></section>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

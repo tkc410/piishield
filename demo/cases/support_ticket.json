@@ -1,0 +1,25 @@
+{
+  "id": "support_ticket",
+  "title": "Support ticket: a name, an email, a phone number and a card number",
+  "mode": "normal",
+  "stream": false,
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a support agent. Reply to the customer in a short message."
+    },
+    {
+      "role": "user",
+      "content": "Subject: Charged twice for order #4155550123\n\nHi support,\n\nMy name is Maria Testwood. I was charged twice for order #4155550123 last week.\nThe card was 4111 1111 1111 1111. Please refund the duplicate.\nYou can reach me at maria.testwood@example.test or (415) 555-0142.\n\nThanks!"
+    }
+  ],
+  "expect": {
+    "status": "sent",
+    "masked": {
+      "NAME": 1,
+      "EMAIL": 1,
+      "PHONE": 1,
+      "CARD": 1
+    }
+  }
+}

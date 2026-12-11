@@ -1,0 +1,22 @@
+{
+  "id": "pasted_key",
+  "title": "Developer pastes an API key into a debugging question",
+  "mode": "normal",
+  "stream": false,
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful coding assistant."
+    },
+    {
+      "role": "user",
+      "content": "Why does this return 401? It worked yesterday.\n\n```python\nimport client\n\nAPI_KEY = \"{{FAKE_SECRET:sk}}\"\nBASE_URL = \"https://api.example.test/v1\"\nresp = client.get(BASE_URL + \"/status\", key=API_KEY)\n```\n\nThe request comes from 203.0.113.42 if that matters."
+    }
+  ],
+  "expect": {
+    "status": "blocked",
+    "blocked": {
+      "SECRET": 1
+    }
+  }
+}
